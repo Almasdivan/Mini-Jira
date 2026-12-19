@@ -4,6 +4,8 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import Navbar from './components/Navbar';
+import ProjectsDashboard from './pages/ProjectsDashboard';
 
 function TempDashboard() {
   const { user, logout } = useAuth();
@@ -31,7 +33,8 @@ export default function App() {
             path="/"
             element={
               <ProtectedRoute>
-                <TempDashboard />
+                <Navbar />
+                <ProjectsDashboard />
               </ProtectedRoute>
             }
           />
