@@ -6,6 +6,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Navbar from './components/Navbar';
 import ProjectsDashboard from './pages/ProjectsDashboard';
+import ProjectBoard from './pages/ProjectBoard';
 
 function TempDashboard() {
   const { user, logout } = useAuth();
@@ -35,6 +36,15 @@ export default function App() {
               <ProtectedRoute>
                 <Navbar />
                 <ProjectsDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/projects/:id"
+            element={
+              <ProtectedRoute>
+                <Navbar />
+                <ProjectBoard />
               </ProtectedRoute>
             }
           />
