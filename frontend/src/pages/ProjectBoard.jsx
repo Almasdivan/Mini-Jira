@@ -23,6 +23,9 @@ import AddIcon from '@mui/icons-material/Add';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import api from '../api/axios';
 import TicketModal from '../components/TicketModal';
+import { useAuth } from '../context/AuthContext';
+import GroupAddIcon from '@mui/icons-material/GroupAdd';
+import { Checkbox, ListItemText } from '@mui/material';
 
 const STATUSES = ['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE'];
 const STATUS_LABELS = {
@@ -39,9 +42,13 @@ const PRIORITY_COLORS = {
   CRITICAL: 'error',
 };
 
+
 export default function ProjectBoard() {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const { user } = useAuth();
+  const canCreateTicket = ['ADMIN', 'MANAGER', 'QA'].includes(user?.role);
 
   const [project, setProject] = useState(null);
   const [tickets, setTickets] = useState([]);
@@ -59,6 +66,13 @@ export default function ProjectBoard() {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
   const [selectedTicketId, setSelectedTicketId] = useState(null);
+
+  const [allUsers, setAllUsers] = useState([]);
+  const [membersOpen, setMembersOpen] = useState(false);
+  const [selectedMembers, setSelectedMembers] = useState([]);
+  const [savingMembers, setSavingMembers] = useState(false);
+
+  const canManageMembers = ['ADMIN', 'MANAGER'].includes(user?.role);
 
   const fetchBoardData = async () => {
     try {
@@ -116,6 +130,36 @@ export default function ProjectBoard() {
     }
   };
 
+  const handleOpenMembers = async () => {
+    setMembersOpen(true);
+    // Pre-select current project members (handles both ID array and object array)
+    const currentIds = (project?.members || []).map((m) =>
+      typeof m === 'object' ? m.id : m
+    );
+    setSelectedMembers(currentIds);
+
+    try {
+      const res = await api.get('/auth/users/');
+      const uData = res.data;
+      setAllUsers(Array.isArray(uData) ? uData : uData.results || []);
+    } catch {
+      setError('Failed to load users list.');
+    }
+  };
+
+  const handleSaveMembers = async () => {
+    setSavingMembers(true);
+    try {
+      await api.patch(`/projects/${id}/`, { member_ids: selectedMembers });
+      setMembersOpen(false);
+      fetchBoardData(); // refresh project data
+    } catch {
+      setError('Failed to update project members.');
+    } finally {
+      setSavingMembers(false);
+    }
+  };
+
   if (loading) {
     return (
       <Box sx={{ display: 'flex', justifyContent: 'center', mt: 10 }}>
@@ -151,9 +195,22 @@ export default function ProjectBoard() {
             {project?.description}
           </Typography>
         </Box>
-        <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpen}>
-          New Ticket
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          {canManageMembers && (
+            <Button
+              variant="outlined"
+              startIcon={<GroupAddIcon />}
+              onClick={handleOpenMembers}
+            >
+              Manage Members
+            </Button>
+          )}
+          {canCreateTicket && (
+            <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpen}>
+              New Ticket
+            </Button>
+          )}
+        </Box>
       </Box>
 
       {error && (
@@ -320,6 +377,55 @@ export default function ProjectBoard() {
         ticketId={selectedTicketId}
         onClose={() => setSelectedTicketId(null)}
       />
+
+      <Dialog open={membersOpen} onClose={() => setMembersOpen(false)} fullWidth maxWidth="xs">
+      <DialogTitle sx={{color:"black"}}>Manage Project Members</DialogTitle>
+      <DialogContent dividers>
+        {allUsers.length === 0 ? (
+          <Typography variant="body2" color="text.secondary">
+            Loading users...
+          </Typography>
+        ) : (
+          allUsers.map((u) => {
+            const isChecked = selectedMembers.includes(u.id);
+            return (
+              <Box
+                key={u.id}
+                onClick={() => {
+                  setSelectedMembers((prev) =>
+                    prev.includes(u.id)
+                      ? prev.filter((id) => id !== u.id)
+                      : [...prev, u.id]
+                  );
+                }}
+                sx={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  p: 1,
+                  borderRadius: 1,
+                  cursor: 'pointer',
+                  '&:hover': { bgcolor: '#f4f5f7' },
+                }}
+              >
+                <Checkbox checked={isChecked} sx={{ p: 0.5, mr: 1 }} />
+                <ListItemText primary={u.username} secondary={u.role} />
+              </Box>
+            );
+          })
+        )}
+      </DialogContent>
+      <DialogActions sx={{ px: 3, pb: 2 }}>
+        <Button onClick={() => setMembersOpen(false)}>Cancel</Button>
+        <Button
+          variant="contained"
+          onClick={handleSaveMembers}
+          disabled={savingMembers}
+        >
+          {savingMembers ? 'Saving...' : 'Save'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+
     </Container>
   );
 }
