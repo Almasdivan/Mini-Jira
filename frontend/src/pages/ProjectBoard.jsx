@@ -24,11 +24,11 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import api from '../api/axios';
 import TicketModal from '../components/TicketModal';
 
-const STATUSES = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
+const STATUSES = ['TODO', 'IN_PROGRESS', 'REVIEW', 'DONE'];
 const STATUS_LABELS = {
   TODO: 'To Do',
   IN_PROGRESS: 'In Progress',
-  IN_REVIEW: 'In Review',
+  REVIEW: 'In Review',
   DONE: 'Done',
 };
 const PRIORITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
@@ -162,73 +162,89 @@ export default function ProjectBoard() {
         </Alert>
       )}
 
-      <Grid container spacing={2}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: '1fr',
+            sm: 'repeat(2, 1fr)',
+            md: 'repeat(4, 1fr)',
+          },
+          gap: 2,
+          alignItems: 'start',
+        }}
+      >
         {STATUSES.map((status) => {
           const columnTickets = tickets.filter((t) => t.status === status);
           return (
-            <Grid item xs={12} sm={6} md={3} key={status}>
-              <Paper
-                elevation={0}
-                sx={{ p: 2, bgcolor: '#f4f5f7', minHeight: '60vh', borderRadius: 2 }}
-              >
-                <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>
-                  {STATUS_LABELS[status]} ({columnTickets.length})
-                </Typography>
+            <Paper
+              key={status}
+              elevation={0}
+              sx={{
+                p: 2,
+                bgcolor: '#f4f5f7',
+                minHeight: '60vh',
+                borderRadius: 2,
+                minWidth: 0,
+              }}
+            >
+              <Typography variant="subtitle1" fontWeight="bold" sx={{ mb: 2 }}>
+                {STATUS_LABELS[status]} ({columnTickets.length})
+              </Typography>
 
-                {columnTickets.map((ticket) => (
-                  <Card key={ticket.id} elevation={1} sx={{ mb: 2 }}>
-                    <CardContent sx={{ pb: '12px !important' }}>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          mb: 1,
-                        }}
-                      >
-                        <Typography
-                          variant="body1"
-                          fontWeight="bold"
-                          gutterBottom
-                          sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' } }}
-                          onClick={() => setSelectedTicketId(ticket.id)}
-                        >
-                          {ticket.title}
-                        </Typography>
-                        <Chip
-                          label={ticket.priority}
-                          size="small"
-                          color={PRIORITY_COLORS[ticket.priority] || 'default'}
-                        />
-                      </Box>
-
-                      <Typography variant="body1" fontWeight="bold" gutterBottom>
-                        {ticket.title}
+              {columnTickets.map((ticket) => (
+                <Card key={ticket.id} elevation={1} sx={{ mb: 2 }}>
+                  <CardContent sx={{ pb: '12px !important' }}>
+                    <Box
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        mb: 1,
+                      }}
+                    >
+                      <Typography variant="caption" color="text.secondary" fontWeight="bold">
+                        {ticket.ticket_key || `#${ticket.id}`}
                       </Typography>
-
-                      <TextField
-                        select
+                      <Chip
+                        label={ticket.priority}
                         size="small"
-                        fullWidth
-                        label="Status"
-                        value={ticket.status}
-                        onChange={(e) => handleStatusChange(ticket.id, e.target.value)}
-                        sx={{ mt: 1 }}
-                      >
-                        {STATUSES.map((s) => (
-                          <MenuItem key={s} value={s}>
-                            {STATUS_LABELS[s]}
-                          </MenuItem>
-                        ))}
-                      </TextField>
-                    </CardContent>
-                  </Card>
-                ))}
-              </Paper>
-            </Grid>
+                        color={PRIORITY_COLORS[ticket.priority] || 'default'}
+                      />
+                    </Box>
+
+                    <Typography
+                      variant="body1"
+                      fontWeight="bold"
+                      gutterBottom
+                      sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' } }}
+                      onClick={() => setSelectedTicketId(ticket.id)}
+                    >
+                      {ticket.title}
+                    </Typography>
+
+                    <TextField
+                      select
+                      size="small"
+                      fullWidth
+                      label="Status"
+                      value={ticket.status}
+                      onChange={(e) => handleStatusChange(ticket.id, e.target.value)}
+                      sx={{ mt: 1 }}
+                    >
+                      {STATUSES.map((s) => (
+                        <MenuItem key={s} value={s}>
+                          {STATUS_LABELS[s]}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </CardContent>
+                </Card>
+              ))}
+            </Paper>
           );
         })}
-      </Grid>
+      </Box>
 
       {/* Create Ticket Dialog */}
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
