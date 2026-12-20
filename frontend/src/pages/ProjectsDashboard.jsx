@@ -97,6 +97,7 @@ export default function ProjectsDashboard() {
             variant="contained"
             startIcon={<AddIcon />}
             onClick={handleOpen}
+            sx={{ textTransform: 'none', fontWeight: 600 }}
           >
             New Project
           </Button>
@@ -131,16 +132,22 @@ export default function ProjectsDashboard() {
                       sx={{
                         display: 'flex',
                         justifyContent: 'space-between',
-                        alignItems: 'center',
+                        alignItems: 'flex-start',
+                        gap: 1.5,
                         mb: 1,
                       }}
                     >
-                      <Typography variant="h6" fontWeight="bold">
+                      <Typography variant="h6" fontWeight={600} sx={{ lineHeight: 1.3 }}>
                         {project.name}
                       </Typography>
-                      <Chip label={project.key} size="small" color="primary" />
+                      <Chip
+                        label={project.key}
+                        size="small"
+                        color="primary"
+                        sx={{ fontWeight: 600, flexShrink: 0 }}
+                      />
                     </Box>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'left' }}>
                       {project.description || 'No description provided.'}
                     </Typography>
                   </CardContent>
