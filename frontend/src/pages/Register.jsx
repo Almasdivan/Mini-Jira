@@ -97,15 +97,25 @@ export default function Register() {
             label="Role"
             name="role"
             fullWidth
-            margin="normal"
             value={form.role}
             onChange={handleChange}
+            sx={{ textAlign: 'left' }}
+            SelectProps={{
+              sx: { textAlign: 'left' },
+            }}
           >
-            {ROLES.map((r) => (
-              <MenuItem key={r} value={r}>
-                {r}
-              </MenuItem>
-            ))}
+            <MenuItem value="ADMIN" sx={{ justifyContent: 'flex-start' }}>
+              Admin
+            </MenuItem>
+            <MenuItem value="MANAGER" sx={{ justifyContent: 'flex-start' }}>
+              Manager
+            </MenuItem>
+            <MenuItem value="DEVELOPER" sx={{ justifyContent: 'flex-start' }}>
+              Developer
+            </MenuItem>
+            <MenuItem value="QA" sx={{ justifyContent: 'flex-start' }}>
+              Qa
+            </MenuItem>
           </TextField>
           <Button
             type="submit"
