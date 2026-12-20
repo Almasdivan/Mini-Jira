@@ -454,7 +454,7 @@ const handleMoveTicket = (newStatus) => {
 
       {/* Create Ticket Dialog */}
       <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
-        <DialogTitle sx={{ pb: 1 }}>Create New Ticket</DialogTitle>
+        <DialogTitle sx={{ pb: 1,color: "black" }}>Create New Ticket</DialogTitle>
         <form onSubmit={handleCreate}>
           <DialogContent sx={{ pt: '8px !important', pb: 1 }}>
             {formError && (
