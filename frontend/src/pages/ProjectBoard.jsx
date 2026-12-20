@@ -22,6 +22,7 @@ import {
 import AddIcon from '@mui/icons-material/Add';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import api from '../api/axios';
+import TicketModal from '../components/TicketModal';
 
 const STATUSES = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
 const STATUS_LABELS = {
@@ -57,6 +58,7 @@ export default function ProjectBoard() {
   });
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [selectedTicketId, setSelectedTicketId] = useState(null);
 
   const fetchBoardData = async () => {
     try {
@@ -184,8 +186,14 @@ export default function ProjectBoard() {
                           mb: 1,
                         }}
                       >
-                        <Typography variant="caption" color="text.secondary" fontWeight="bold">
-                          {ticket.ticket_key || `#${ticket.id}`}
+                        <Typography
+                          variant="body1"
+                          fontWeight="bold"
+                          gutterBottom
+                          sx={{ cursor: 'pointer', '&:hover': { color: 'primary.main' } }}
+                          onClick={() => setSelectedTicketId(ticket.id)}
+                        >
+                          {ticket.title}
                         </Typography>
                         <Chip
                           label={ticket.priority}
@@ -290,6 +298,12 @@ export default function ProjectBoard() {
           </DialogActions>
         </Box>
       </Dialog>
+
+      <TicketModal
+        open={Boolean(selectedTicketId)}
+        ticketId={selectedTicketId}
+        onClose={() => setSelectedTicketId(null)}
+      />
     </Container>
   );
 }
